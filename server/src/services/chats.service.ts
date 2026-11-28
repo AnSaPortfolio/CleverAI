@@ -7,24 +7,20 @@ export async function getChats(accessToken: string) {
     .from("chats")
     .select("*")
     .order("is_pinned", { ascending: false })
-.order("updated_at", { ascending: false })
+    .order("updated_at", { ascending: false });
   if (error) throw error;
 
   return data;
 }
 
-export async function createChat(
-  accessToken: string,
-  userId: string,
-  title: string
-) {
+export async function createChat(accessToken: string, userId: string) {
   const db = createUserSupabase(accessToken);
 
   const { data, error } = await db
     .from("chats")
     .insert({
       user_id: userId,
-      title,
+      title: "New chat",
     })
     .select()
     .single();
@@ -34,10 +30,7 @@ export async function createChat(
   return data;
 }
 
-export async function getMessages(
-  accessToken: string,
-  chatId: string
-) {
+export async function getMessages(accessToken: string, chatId: string) {
   const db = createUserSupabase(accessToken);
 
   const { data, error } = await db
@@ -57,25 +50,15 @@ export async function deleteChat(
 ) {
   const db = createUserSupabase(accessToken);
 
-  const { error: messagesError } = await db
-    .from("messages")
-    .delete()
-    .eq("chat_id", chatId);
-
-  if (messagesError) throw messagesError;
-
-  const { error: chatError } = await db
+  const { error } = await db
     .from("chats")
     .delete()
     .eq("id", chatId);
 
-  if (chatError) throw chatError;
+  if (error) throw error;
 }
 
-export async function getChat(
-  accessToken: string,
-  chatId: string
-) {
+export async function getChat(accessToken: string, chatId: string) {
   const db = createUserSupabase(accessToken);
 
   const { data, error } = await db
@@ -93,34 +76,28 @@ export async function saveMessages(
   accessToken: string,
   chatId: string,
   message: string,
-  answer: string
+  answer?: string,
 ) {
   const db = createUserSupabase(accessToken);
 
-  const { error } = await db.from("messages").insert([
-    {
-      chat_id: chatId,
-      role: "user",
-      content: message,
-    },
-    {
-      chat_id: chatId,
-      role: "assistant",
-      content: answer,
-    },
-  ]);
-if (error) {
-  console.error("Messages insert failed:", {
-    code: error.code,
-    message: error.message,
-    details: error.details,
-    hint: error.hint,
+  const { error } = await db.from("messages").insert({
+    chat_id: chatId,
+    role: answer === undefined ? "user" : "assistant",
+    content: answer === undefined ? message : answer,
   });
 
-  throw error;
-}
+  if (error) {
+    console.error("Messages insert failed:", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
 
-console.log("Messages saved for chat:", chatId);
+    throw error;
+  }
+
+  console.log("Messages saved for chat:", chatId);
   const { error: updateError } = await db
     .from("chats")
     .update({ updated_at: new Date().toISOString() })
@@ -132,7 +109,7 @@ console.log("Messages saved for chat:", chatId);
 export async function editTitle(
   accessToken: string,
   chatId: string,
-  title: string
+  title: string,
 ) {
   const db = createUserSupabase(accessToken);
 
@@ -161,7 +138,7 @@ export async function updateChatPin(
   token: string,
   chatId: string,
   userId: string,
-  isPinned: boolean
+  isPinned: boolean,
 ) {
   const db = createUserSupabase(token);
 

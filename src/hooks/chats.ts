@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/axios";
+import { useSession } from "./auth";
 
 export type Chat = {
   id: string;
@@ -7,7 +8,7 @@ export type Chat = {
   title: string;
   created_at: string;
   updated_at: string;
-  is_pinned: boolean
+  is_pinned: boolean;
 };
 
 export function useCreateChat() {
@@ -17,12 +18,17 @@ export function useCreateChat() {
 }
 
 export function useChats() {
+  const { data: session } = useSession();
+
+  const userId = session?.user.id;
+
   return useQuery({
-    queryKey: ["chats"],
+    queryKey: ["chats", userId],
     queryFn: async () => {
       const { data } = await api.get<Chat[]>("/chats");
       return data;
     },
+    enabled: Boolean(userId),
     staleTime: 60_000,
   });
 }
@@ -37,12 +43,12 @@ export function usePinChat() {
     }: {
       chatId: string;
       isPinned: boolean;
-    }) =>
-      api.patch(`/chats/${chatId}/pin`, { isPinned }),
+      userId: string;
+    }) => api.patch(`/chats/${chatId}/pin`, { isPinned }),
 
-    onSuccess: () => {
+    onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({
-        queryKey: ["chats"],
+        queryKey: ["chats", userId],
       });
     },
   });

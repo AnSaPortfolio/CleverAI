@@ -13,6 +13,7 @@ export function Field() {
   const sendMessage = useSendMessage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  // const [isGreetingVisible, setIsGreetingVisible] = useState(true)
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,6 +47,7 @@ export function Field() {
 
   return (
       <div className={s.wrapper}>
+        {/* <h1>Hi, how can I help you today?</h1> */}
         {sendMessage.isPending && (
           <div className={s.pendingWrapper}>
             <p className={s.generatingMessage}>Generating response...</p> 

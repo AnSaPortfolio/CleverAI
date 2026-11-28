@@ -1,34 +1,30 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authService } from "../services/auth.service";
 import { toast } from "sonner";
 
-
 export function useSignUp() {
-    return useMutation({
-        mutationFn: ({ email, password }: { email: string; password: string }) => authService.signUp(email, password)
-    })
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      authService.signUp(email, password),
+  });
 }
 
 export function useSignIn() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      email,
-      password,
-    }: {
-      email: string;
-      password: string;
-    }) => authService.signIn(email, password),
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      authService.signIn(email, password),
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["session"],
+    onSuccess: async (data) => {
+      queryClient.removeQueries({
+        queryKey: ["messages"],
       });
+      queryClient.removeQueries({
+        queryKey: ["chats"],
+      });
+
+      queryClient.setQueryData(["session"], data.session);
 
       toast.success("Successfully logged in!");
     },
@@ -41,11 +37,19 @@ export function useSignOut() {
   return useMutation({
     mutationFn: () => authService.signOut(),
 
+    onMutate: async () => {
+      await queryClient.cancelQueries();
+    },
+
     onSuccess: async () => {
       queryClient.setQueryData(["session"], null);
 
-      await queryClient.invalidateQueries({
-        queryKey: ["session"],
+      queryClient.removeQueries({
+        queryKey: ["messages"],
+      });
+
+      queryClient.removeQueries({
+        queryKey: ["chats"],
       });
 
       toast.success("Successfully signed out!");

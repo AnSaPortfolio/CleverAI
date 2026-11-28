@@ -14,6 +14,18 @@
   margin: 0;
 }
 
+.pinnedList {
+  padding-bottom: 40px;
+}
+
+.chatNaming {
+  font-size: 12px;
+  color: #6a6a6b;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 300;
+  text-align: left;
+}
+
 .item {
   position: relative;
   display: flex;
@@ -32,6 +44,36 @@
   pointer-events: none;
 }
 
+.pinned {
+  background: linear-gradient(
+    115deg,
+    #f7d986 0%,
+    #e5b84f 52%,
+    #f8e4a6 100%
+  );
+
+  border: 1px solid #ffe6a0;
+  border-radius: 10px;
+
+  box-shadow:
+    0 2px 12px rgba(236, 187, 72, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+  color: #51380a;
+
+  transition: all 0.2s ease;
+}
+
+.pinned:hover {
+  background: linear-gradient(
+    115deg,
+    #ffe7a3 0%,
+    #f2c85e 52%,
+    #ffedba 100%
+  );
+
+  box-shadow: 0 3px 18px rgba(245, 194, 72, 0.3);
+}
 .link {
   display: flex;
   align-items: center;

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Login } from "../Login/LoginPage";
 import { SignUp } from "../SignUp/SignUpPage";
-import { useUserStore } from "../../zustand/user";
-import type { UserState } from "../../zustand/user";
 import { useSignOut } from "../../hooks/auth";
 import s from "./Auth.module.css";
 
@@ -10,10 +8,6 @@ type Mode = "Login" | "Sign Up";
 
 export function Auth() {
   const [mode, setMode] = useState<Mode>("Sign Up");
-
-  const isLoggedIn = useUserStore(
-    (state: UserState) => state.isLoggedIn
-  );
 
   const { mutate, isPending } = useSignOut();
 
@@ -27,7 +21,6 @@ export function Auth() {
 
   return (
     <main className={s.authPage}>
-      {isLoggedIn && <p>You are logged in </p>}
       <div className={s.authCard}>
         <div className={s.authHeader}>
           <div className={s.logo}>C</div>
@@ -61,7 +54,6 @@ export function Auth() {
           </button>
         </div>
 
-        {isLoggedIn && (
           <button
             type="button"
             className={s.signOutBtn}
@@ -70,7 +62,6 @@ export function Auth() {
           >
             {isPending ? "Signing out..." : "Sign Out"}
           </button>
-        )}
       </div>
     </main>
   );

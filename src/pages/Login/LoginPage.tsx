@@ -3,7 +3,7 @@ import { useSignIn } from "../../hooks/auth";
 import { toast } from "sonner";
 import { useEffect } from "react";
 import s from "./Login.module.css";
-import { useUserStore, type UserState } from "../../zustand/user";
+// import { useUserStore, type UserState } from "../../zustand/user";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -11,14 +11,13 @@ export function Login() {
 
   const { mutate, isPending, isError, isSuccess, error } = useSignIn();
 
-  const login = useUserStore((state: UserState) => state.login);
+  // const login = useUserStore((state: UserState) => state.login);
 
   useEffect(() => {
     if (isSuccess) {
       toast.success("Successfully logged in!");
-          login();
     }
-  }, [isSuccess, login]);
+  }, [isSuccess]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

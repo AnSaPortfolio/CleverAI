@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/axios";
+import { useSession } from "./auth";
 
 type SendMessageInput = {
   message: string;
@@ -26,23 +27,41 @@ type EditTitleInput = {
   title: string;
 };
 
+type DeleteChatInput = {
+  chatId: string;
+  userId: string;
+};
+
 export function useSendMessage() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
   return useMutation({
     mutationFn: async (input: SendMessageInput) => {
       const { data } = await api.post<SendMessageResponse>("/chat", input);
 
       return data;
     },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["messages", data.chatId, session?.user.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["chats", session?.user.id],
+      });
+    },
   });
 }
 
 export function useMessages(chatId: string) {
+  const { data: session } = useSession();
   return useQuery({
-    queryKey: ["messages", chatId],
+    queryKey: ["messages", chatId, session?.user.id],
     queryFn: async () => {
       const { data } = await api.get<Message[]>(`/chats/${chatId}/messages`);
       return data;
     },
+    enabled: Boolean(chatId && session?.user.id),
   });
 }
 
@@ -50,15 +69,15 @@ export function useDeleteChat() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (chatId: string) => api.delete(`/chats/${chatId}`),
+    mutationFn: ({ chatId }: DeleteChatInput) => api.delete(`/chats/${chatId}`),
 
-    onSuccess: (_, chatId) => {
+    onSuccess: (_, { chatId, userId }) => {
       queryClient.invalidateQueries({
-        queryKey: ["chats"],
+        queryKey: ["chats", userId],
       });
 
       queryClient.removeQueries({
-        queryKey: ["messages", chatId],
+        queryKey: ["messages", chatId, userId],
       });
     },
   });
@@ -66,19 +85,24 @@ export function useDeleteChat() {
 
 export function useEditChatTitle() {
   const queryClient = useQueryClient();
+  const { data: session } = useSession();
 
   return useMutation({
     mutationFn: async ({ chatId, title }: EditTitleInput) => {
       const { data } = await api.patch(`/chat/${chatId}/title`, {
         title: title,
       });
-      
-      return data
+
+      return data;
     },
     onSuccess: () => {
+      const userId = session?.user.id;
+
+      if(!userId) return
+
       queryClient.invalidateQueries({
-        queryKey: ["chats"]
-      })
-    }
+        queryKey: ["chats", userId],
+      });
+    },
   });
 }

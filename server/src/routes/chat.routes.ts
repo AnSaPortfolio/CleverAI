@@ -73,21 +73,44 @@ chatRouter.post("/", requireAuth, async (req, res) => {
         })
       : text;
 
-    const result = await generateResponse(input);
+      const chat =
+  existingChat ??
+  (await createChat(token, userId));
 
-    const chat =
-      existingChat ??
-      (await createChat(token, userId, result.title));
+// 1. Зберігаємо повідомлення користувача
+await saveMessages(token, chat.id, text);
 
-console.log("Calling saveMessages:", chat.id);
+// 2. Отримуємо відповідь Gemini
+const result = await generateResponse(input);
 
-await saveMessages(token, chat.id, text, result.answer);
-    res.status(isNewChat ? 201 : 200).json({
-      chatId: chat.id,
-      title: chat.title,
-      answer: result.answer,
-      interactionId: result.interactionId,
-    });
+// 3. Зберігаємо відповідь AI
+await saveMessages(
+  token,
+  chat.id,
+  text,
+  result.answer
+);
+
+// 4. Оновлюємо назву лише нового чату
+let title = chat.title;
+
+if (isNewChat) {
+  const updatedChat = await editTitle(
+    token,
+    chat.id,
+    result.title
+  );
+
+  title = updatedChat.title;
+}
+
+// 5. Відправляємо ОДНУ HTTP-відповідь
+res.status(isNewChat ? 201 : 200).json({
+  chatId: chat.id,
+  title,
+  answer: result.answer,
+  interactionId: result.interactionId,
+});
   } catch (error) {
   console.error("Chat request failed:", error);
 

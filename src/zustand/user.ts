@@ -1,27 +1,23 @@
-import { create } from "zustand";
+// import { create } from "zustand";
 
-export type UserState = {
-  // email: null | string;
-  isLoggedIn: boolean;
+// export type UserState = {
+//   // email: null | string;
 
-  login: () => void;
-  logout: () => void;
-};
+//   login: () => void;
+//   logout: () => void;
+// };
 
-export const useUserStore = create<UserState>((set) => ({
-  // email: null,
-  isLoggedIn: false,
+// export const useUserStore = create<UserState>((set) => ({
+//   // email: null,
 
-  login: () => {
-    set({
-      // name: name,
-      isLoggedIn: true,
-    });
-  },
-  logout: () => {
-    set({
-      // name: null,
-      isLoggedIn: false,
-    });
-  },
-}));
+//   login: () => {
+//     set({
+//       // name: name,
+//     });
+//   },
+//   logout: () => {
+//     set({
+//       // name: null,
+//     });
+//   },
+// }));
