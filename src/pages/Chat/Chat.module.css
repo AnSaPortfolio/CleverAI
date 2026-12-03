@@ -20,7 +20,7 @@
 .messageRow {
   display: flex;
   width: 100%;
-    position: relative;
+  position: relative;
 }
 
 .userRow {
@@ -87,10 +87,10 @@
 }
 
 .userIcon {
-    margin-left: 5px;
-   position: absolute;
-   bottom: 0;
-   right: -25px;
+  margin-left: 5px;
+  position: absolute;
+  bottom: 0;
+  right: -25px;
 }
 
 @media screen and (min-width: 768px) {

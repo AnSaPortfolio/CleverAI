@@ -6,6 +6,7 @@ import { useSendMessage } from "../../hooks/chat";
 import s from "./Field.module.css";
 import { toast } from "sonner";
 import { Ring } from "../ring";
+import { useSidebarStore, type SidebarState } from "../../zustand/sidebar";
 
 export function Field() {
   const [question, setQuestion] = useState("");
@@ -13,19 +14,15 @@ export function Field() {
   const sendMessage = useSendMessage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // const [isGreetingVisible, setIsGreetingVisible] = useState(true)
+  const isSidebarOpen = useSidebarStore(
+    (state: SidebarState) => state.isSidebarOpen,
+  );
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    const message = question.trim();
-
+  function send(text: string) {
     sendMessage.mutate(
-      { message, chatId },
+      { message: text, chatId },
       {
         onSuccess: (data) => {
-          setQuestion("");
-
           queryClient.invalidateQueries({
             queryKey: ["messages", data.chatId],
           });
@@ -45,39 +42,65 @@ export function Field() {
     );
   }
 
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const message = question.trim();
+    if (!message) return;
+
+    setQuestion("");
+    send(message);
+  }
+
+  function handleResend() {
+    const failedMessage = sendMessage.variables?.message;
+    if (failedMessage) {
+      send(failedMessage);
+    }
+  }
+
   return (
-      <div className={s.wrapper}>
-        {/* <h1>Hi, how can I help you today?</h1> */}
-        {sendMessage.isPending && (
-          <div className={s.pendingWrapper}>
-            <p className={s.generatingMessage}>Generating response...</p> 
-            <Ring width={20} />
-          </div>
-        )}
-        {sendMessage.isError && <p>{sendMessage.error.message}</p>}
-        <form className={s.form} onSubmit={handleSubmit}>
-          <input
-            type="text"
-            className={s.field}
-            onChange={(e) => setQuestion(e.target.value)}
-            value={question}
-            placeholder="Ask CleverAI"
-            disabled={sendMessage.isPending}
-            maxLength={10000}
-          />
-
-          <button
-            type="submit"
-            className={s.btn}
-            disabled={!question.trim() || sendMessage.isPending}
-          >
-            <Send className={s.sendIcon} />
+    <div
+      className={`${s.wrapper} ${!isSidebarOpen ? `${s.closedSidebarWrapper}` : ""}`}
+    >
+      {sendMessage.isError && (
+        <>
+          <button type="button" onClick={handleResend} className={s.resendBtn}>
+            Resend your message
           </button>
-        </form>
+        </>
+      )}
 
-        <p className={s.info}>
-         * CleverAI can make mistakes. Please verify important information. *
-        </p>
-      </div>
+      {/* <h1>Hi, how can I help you today?</h1> */}
+      {sendMessage.isPending && (
+        <div className={s.pendingWrapper}>
+          <p className={s.generatingMessage}>Generating response...</p>
+          <Ring width={20} />
+        </div>
+      )}
+      <form className={s.form} onSubmit={handleSubmit}>
+        <input
+          type="text"
+          className={s.field}
+          onChange={(e) => setQuestion(e.target.value)}
+          value={question}
+          placeholder="Ask CleverAI"
+          disabled={sendMessage.isPending}
+          maxLength={10000}
+        />
+
+        <button
+          type="submit"
+          className={s.btn}
+          disabled={!question.trim() || sendMessage.isPending}
+        >
+          <Send className={s.sendIcon} />
+        </button>
+      </form>
+
+      <p className={s.info}>
+        * CleverAI can make mistakes. Please verify important information. *
+      </p>
+    </div>
   );
 }

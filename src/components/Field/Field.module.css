@@ -1,6 +1,8 @@
 .wrapper {
   position: fixed;
   bottom: 30px;
+  left: 0;
+  width: 100%;
 
   display: flex;
   flex-direction: column;
@@ -9,6 +11,33 @@
   padding: 0 12px;
   box-sizing: border-box;
   z-index: 9999;
+  isolation: isolate;
+
+  transition:
+    left 0.3s ease,
+    width 0.3s ease;
+}
+
+.wrapper::before {
+  content: "";
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: -30px;
+
+  height: 190px;
+
+  background: linear-gradient(
+    to top,
+    rgba(225, 228, 250, 0.96) 0%,
+    rgba(239, 241, 252, 0.85) 35%,
+    rgba(249, 250, 255, 0.50) 65%,
+    transparent 100%
+  );
+
+  pointer-events: none;
+  z-index: -1;
 }
 
 .form {
@@ -23,13 +52,13 @@
   padding: 8px 10px 8px 14px;
   box-sizing: border-box;
 
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(202, 207, 240, 0.55);
+  border-radius: 20px;
 
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.04),
-    0 12px 28px -4px rgba(0, 0, 0, 0.08);
+    0 8px 30px rgba(48, 54, 100, 0.08),
+    0 2px 8px rgba(48, 54, 100, 0.04);
 
   transition:
     border-color 0.2s ease,
@@ -102,7 +131,7 @@
 }
 
 .info {
-  color: rgb(106, 106, 106);
+  color: #85889b;
   font-size: 10px;
   margin-top: 3px;
 }
@@ -145,10 +174,15 @@
 
 @media screen and (min-width: 768px) {
   .wrapper {
-    left: 280px;
-    width: calc(100% - 280px);
-    padding: 0 24px;
-  }
+  left: 260px;
+  width: calc(100% - 260px);
+  padding: 0 24px;
+}
+
+.wrapper.closedSidebarWrapper {
+  left: 0;
+  width: 100%;
+}
 
   .form {
     padding: 10px 12px 10px 18px;
@@ -172,11 +206,10 @@
 }
 
 @media screen and (min-width: 1020px) {
-  .wrapper {
-    left: 260px;
-    width: calc(100% - 260px);
-    padding: 0 32px;
-  }
+ .wrapper {
+  padding: 0 32px;
+}
+
 
   .form {
     padding: 12px 14px 12px 20px;

@@ -2,10 +2,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useSignUp } from "../../hooks/auth";
 import { toast } from "sonner";
 import s from "../Login/Login.module.css"
+import { useNavigate } from "react-router-dom";
 
 export function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate()
 
   const { mutate, isPending, isError, isSuccess, error } =
     useSignUp();
@@ -13,8 +15,9 @@ export function SignUp() {
   useEffect(() => {
     if (isSuccess) {
       toast.success("Successfully signed up!");
+navigate("/")
     }
-  }, [isSuccess]);
+  }, [isSuccess, navigate]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

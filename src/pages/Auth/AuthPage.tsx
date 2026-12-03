@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { Login } from "../Login/LoginPage";
 import { SignUp } from "../SignUp/SignUpPage";
-import { useSignOut } from "../../hooks/auth";
 import s from "./Auth.module.css";
 
 type Mode = "Login" | "Sign Up";
 
 export function Auth() {
   const [mode, setMode] = useState<Mode>("Sign Up");
-
-  const { mutate, isPending } = useSignOut();
 
   function toggleMode() {
     setMode((prev) =>
@@ -53,15 +50,6 @@ export function Auth() {
             {isLogin ? "Sign up" : "Log in"}
           </button>
         </div>
-
-          <button
-            type="button"
-            className={s.signOutBtn}
-            onClick={() => mutate()}
-            disabled={isPending}
-          >
-            {isPending ? "Signing out..." : "Sign Out"}
-          </button>
       </div>
     </main>
   );

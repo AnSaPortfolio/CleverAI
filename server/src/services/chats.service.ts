@@ -13,14 +13,19 @@ export async function getChats(accessToken: string) {
   return data;
 }
 
-export async function createChat(accessToken: string, userId: string) {
+
+export async function createChat(
+  accessToken: string,
+  userId: string,
+  title = "New chat"
+) {
   const db = createUserSupabase(accessToken);
 
   const { data, error } = await db
     .from("chats")
     .insert({
       user_id: userId,
-      title: "New chat",
+      title,
     })
     .select()
     .single();

@@ -301,13 +301,12 @@ export function ChatList() {
           <ul className={s.pinnedList}>{pinnedChats.map(renderChat)}</ul>
         </>
       )}
-
-      <ul className={s.list}>
+      {basicChats.length > 0 && (
         <>
           <h3 className={s.chatNaming}>Basic chats:</h3>
-          {basicChats.map(renderChat)}
+          <ul className={s.list}>{basicChats.map(renderChat)}</ul>
         </>
-      </ul>
+      )}
     </nav>
   );
 }

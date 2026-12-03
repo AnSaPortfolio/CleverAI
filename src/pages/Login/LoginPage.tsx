@@ -3,11 +3,13 @@ import { useSignIn } from "../../hooks/auth";
 import { toast } from "sonner";
 import { useEffect } from "react";
 import s from "./Login.module.css";
+import { useNavigate } from "react-router-dom";
 // import { useUserStore, type UserState } from "../../zustand/user";
 
 export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate()
 
   const { mutate, isPending, isError, isSuccess, error } = useSignIn();
 
@@ -16,8 +18,9 @@ export function Login() {
   useEffect(() => {
     if (isSuccess) {
       toast.success("Successfully logged in!");
+      navigate("/")
     }
-  }, [isSuccess]);
+  }, [isSuccess, navigate]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

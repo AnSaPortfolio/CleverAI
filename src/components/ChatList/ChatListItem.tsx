@@ -13,6 +13,7 @@ import type { Chat } from "../../hooks/chats";
 import s from "./ChatList.module.css";
 
 type ChatListItemProps = {
+    isPinned: boolean,
   chat: Chat;
   editingId: string | null;
   newTitle: string;
@@ -44,7 +45,7 @@ export function ChatListItem({
 }: ChatListItemProps) {
   return (
  <li
-  className={`${s.item} ${isPinned ? s.pinned : ""} ${
+  className={`${s.item} ${isPinned ? s.isPinned : ""} ${
     isDeleting ? s.deleting : ""
   }`}
 >

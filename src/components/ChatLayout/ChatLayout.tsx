@@ -1,25 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { SidebarOpen } from "lucide-react";
 import { Sidebar } from "../Sidebar/Sidebar";
 import s from "./ChatLayout.module.css";
+import { useSidebarStore } from "../../zustand/sidebar";
 
 export function ChatLayout() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    return typeof window !== "undefined" ? window.innerWidth > 767 : false
-  });
+  const setIsSidebarOpen = useSidebarStore((state) => state.setIsSidebarOpen);
+  const isSidebarOpen = useSidebarStore((state) => state.isSidebarOpen);
 
-  useEffect(() => {
-  if (typeof window === "undefined") return;
+   useEffect(() => {
+    if (typeof window === 'undefined') return;
 
-  function handleResize() {
-    setIsSidebarOpen(window.innerWidth > 767);
-  }
+    function handleResize() {
+      setIsSidebarOpen(window.innerWidth > 767);
+    }
 
-  window.addEventListener("resize", handleResize);
-  
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [setIsSidebarOpen]);
 
     return (
     <div className={s.layout}>

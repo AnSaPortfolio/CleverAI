@@ -42,6 +42,30 @@ export function useSendMessage() {
 
       return data;
     },
+    onMutate: (input) => {
+      if (!input.chatId) return;
+
+      const prevMessages =
+        queryClient.getQueryData<Message[]>([
+          "messages",
+          input.chatId,
+          session?.user.id,
+        ]) ?? [];
+
+      queryClient.setQueryData<Message[]>(
+        ["messages", input.chatId, session?.user.id],
+        [
+          ...prevMessages,
+          {
+            id: crypto.randomUUID(),
+            chat_id: input.chatId,
+            role: "user",
+            content: input.message,
+            created_at: new Date().toISOString(),
+          },
+        ],
+      );
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["messages", data.chatId, session?.user.id],
@@ -98,7 +122,7 @@ export function useEditChatTitle() {
     onSuccess: () => {
       const userId = session?.user.id;
 
-      if(!userId) return
+      if (!userId) return;
 
       queryClient.invalidateQueries({
         queryKey: ["chats", userId],
